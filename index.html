@@ -121,11 +121,20 @@
             text-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
             word-break: break-word;
             max-width: 96%;
+            transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, text-shadow 0.35s ease;
+        }
+
+        /* Warna lembut saat ada nama panggilan aktif (tidak menyilaukan) */
+        .call-name.has-name {
+            background: linear-gradient(135deg, rgba(0, 121, 107, 0.34), rgba(2, 119, 189, 0.24));
+            border-color: rgba(128, 203, 196, 0.45);
+            color: #f4fbf9;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
         }
 
         .call-poli { 
             font-size: 1.8rem; 
-            font-weight: 700;
+            font-weight: 700; 
             color: #80deea; 
             margin-top: 6px;
             letter-spacing: 0.5px;
@@ -313,6 +322,13 @@
         const antrianAudio = [];
         let sedangMemutar = false;
 
+        function setStatusNamaPanggilan(nama) {
+            const elName = document.getElementById('active-name');
+            const bersih = (nama || '').trim();
+            const adaNama = bersih !== '' && bersih !== '-' && bersih.toLowerCase() !== 'menunggu panggilan...';
+            elName.classList.toggle('has-name', adaNama);
+        }
+
         function tambahKeAntrianAudio(nomor, nama, namaLayanan, namaKlaster) {
             antrianAudio.push({ nomor, nama, namaLayanan, namaKlaster });
             prosesAntrianAudio();
@@ -336,6 +352,7 @@
             if (item.nomor !== "---") {
                 document.getElementById('active-num').innerText = `NO. ${item.nomor}`;
                 document.getElementById('active-name').innerText = item.nama;
+                setStatusNamaPanggilan(item.nama);
                 document.getElementById('active-poli').innerText = klasterTeks ? `${klasterTeks} - ${item.namaLayanan}` : item.namaLayanan;
 
                 // Efek sorotan animasi saat panggilan masuk
