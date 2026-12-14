@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Display Antrian - UPT Puskesmas Sebangar</title>
-    <style>
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Display Antrian - UPT Puskesmas Sebangar</title>
+  <style>
         /* Memastikan fungsi scroll tetap aktif tapi scrollbar disembunyikan */
         html {
             scrollbar-width: none; /* Firefox */
@@ -17,10 +17,10 @@
         body { 
             background: #121e28; 
             color: white; 
-            padding: 20px 20px 60px 20px; 
+            padding: 15px 20px 55px 20px; 
             text-align: center;
             min-height: 100vh;
-            overflow-y: auto; 
+            overflow-y: auto;
             scrollbar-width: none; 
             -ms-overflow-style: none; 
         }
@@ -31,101 +31,184 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
         
         header { 
-            background: #00796b; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; 
+            background: #00796b; padding: 10px 20px; border-radius: 10px; margin-bottom: 10px; 
             display: flex; justify-content: space-between; align-items: center; text-align: left;
         }
 
         .header-brand { display: flex; align-items: center; gap: 15px; }
         .header-brand img.logo {
-            width: 70px; height: 70px; object-fit: contain; background: white; padding: 5px; 
+            width: 60px; height: 60px; object-fit: contain; background: white; padding: 5px; 
             border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
 
-        .header-title h1 { font-size: 2.2rem; text-transform: uppercase; letter-spacing: 1px; }
-        .header-title p.subtitle { font-size: 1.1rem; opacity: 0.9; margin-top: 3px; }
+        .header-title h1 { font-size: 1.85rem; text-transform: uppercase; letter-spacing: 1px; }
+        .header-title p.subtitle { font-size: 1rem; opacity: 0.9; margin-top: 2px; }
         
-        .clock-box { text-align: right; background: rgba(0, 0, 0, 0.2); padding: 8px 15px; border-radius: 8px; }
-        .clock-box #realtime-date { font-size: 0.95rem; opacity: 0.9; }
-        .clock-box #realtime-time { font-size: 1.6rem; font-weight: bold; color: #4caf50; font-family: monospace; }
+        .clock-box { text-align: right; background: rgba(0, 0, 0, 0.25); padding: 8px 15px; border-radius: 8px; }
+        .clock-box #realtime-date { font-size: 0.9rem; opacity: 0.9; }
+        .clock-box #realtime-time { font-size: 1.45rem; font-weight: bold; color: #4caf50; font-family: monospace; }
 
         .jkn-banner {
-            background: #0288d1; color: #ffffff; padding: 12px 20px; border-radius: 8px; margin-bottom: 20px; 
-            font-size: 1.2rem; font-weight: bold; letter-spacing: 0.5px; box-shadow: 0 3px 6px rgba(0,0,0,0.2); border-left: 6px solid #b3e5fc;
+            background: #0288d1; color: #ffffff; padding: 8px 20px; border-radius: 8px; margin-bottom: 15px; 
+            font-size: 1.1rem; font-weight: bold; letter-spacing: 0.5px; box-shadow: 0 3px 6px rgba(0,0,0,0.2); border-left: 6px solid #b3e5fc;
         }
 
-        /* KEYFRAMES ANIMASI NEON KOTAK */
-        @keyframes boxNeonGlow {
-            0% { box-shadow: 0 0 15px rgba(255,152,0,0.4), inset 0 0 15px rgba(255,152,0,0.2); border-color: #ff9800; }
-            50% { box-shadow: 0 0 35px #ff9800, 0 0 60px rgba(255,152,0,0.8), inset 0 0 25px rgba(255,152,0,0.5); border-color: #ffb74d; }
-            100% { box-shadow: 0 0 15px rgba(255,152,0,0.4), inset 0 0 15px rgba(255,152,0,0.2); border-color: #ff9800; }
+        .audio-banner {
+            display: none;
         }
 
-        /* KEYFRAMES ANIMASI NEON KARTU POLI DI BAWAH */
-        @keyframes cardNeonGlow {
-            0% { box-shadow: 0 4px 10px rgba(0,0,0,0.3); transform: scale(1); }
-            50% { box-shadow: 0 0 25px #4caf50, 0 0 40px rgba(76,175,80,0.6); transform: scale(1.02); }
-            100% { box-shadow: 0 4px 10px rgba(0,0,0,0.3); transform: scale(1); }
-        }
-
-        .neon-active { animation: boxNeonGlow 1.2s ease-in-out infinite; }
-        .card-neon-active { animation: cardNeonGlow 1.2s ease-in-out infinite; }
-
+        /* KOTAK PANGGILAN UTAMA - FOKUS NAMA PASIEN BESAR */
         .call-container {
-            background: #1e2d3b; border: 3px solid #ff9800; border-radius: 15px; padding: 25px; 
-            margin-bottom: 25px; box-shadow: 0 0 20px rgba(255,152,0,0.3);
-            cursor: pointer;
-            transition: all 0.3s ease;
+            background: linear-gradient(180deg, #1b2a38 0%, #131f2b 100%); 
+            border: 4px solid #ff9800; 
+            border-radius: 16px; 
+            padding: 18px 25px; 
+            margin-bottom: 18px; 
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.35);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        .call-title { font-size: 1.4rem; color: #ff9800; text-transform: uppercase; letter-spacing: 2px; }
-        .call-number { font-size: 4.5rem; font-weight: bold; color: #4caf50; margin: 5px 0; }
-        .call-name { font-size: 2.8rem; font-weight: bold; color: #ffffff; margin-bottom: 10px; }
-        .call-poli { font-size: 1.8rem; color: #80cbd2; }
 
-        /* Grid poli: Scrollbar Disembunyikan */
+        .call-container.calling-flash {
+            animation: pulseBorder 1.2s ease-in-out 3;
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% { border-color: #ff9800; box-shadow: 0 0 25px rgba(255, 152, 0, 0.35); }
+            50% { border-color: #ffe082; box-shadow: 0 0 45px rgba(255, 224, 130, 0.85); }
+        }
+
+        .call-header-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 6px;
+        }
+
+        .call-title { 
+            font-size: 1.25rem; 
+            color: #ffb74d; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            font-weight: 700;
+        }
+
+        .call-number-badge {
+            background: #2e7d32;
+            color: #ffffff;
+            padding: 4px 18px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border: 2px solid #81c784;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        /* NAMA PASIEN UTAMA SANGAT BESAR & JELAS */
+        .call-name { 
+            font-size: clamp(3rem, 5.5vw, 5.2rem); 
+            font-weight: 900; 
+            color: #ffffff; 
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            line-height: 1.15;
+            margin: 10px auto;
+            padding: 14px 24px;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+            word-break: break-word;
+            max-width: 96%;
+        }
+
+        .call-poli { 
+            font-size: 1.8rem; 
+            font-weight: 700;
+            color: #80deea; 
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        /* GRID POLI BAWAH - UKURAN COMPACT AGAR TIDAK TERPOTONG */
         .grid { 
             display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); 
-            gap: 18px; 
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); 
+            gap: 12px; 
             overflow-y: auto; 
-            scrollbar-width: none; 
-            -ms-overflow-style: none; 
+            scrollbar-width: none;
+            -ms-overflow-style: none;
         }
         .grid::-webkit-scrollbar { 
-            display: none; 
+            display: none;
         }
 
         .card { 
-            border-radius: 12px; padding: 18px 15px; transition: transform 0.3s, box-shadow 0.3s;
+            border-radius: 12px; 
+            padding: 10px 12px; 
+            transition: 0.3s;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-            min-height: 180px; border-top: 6px solid rgba(255,255,255,0.4); text-align: center;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            align-items: center;
+            min-height: 145px; 
+            border-top: 5px solid rgba(255,255,255,0.45); 
+            text-align: center;
         }
         
         .card .klaster-title {
-            font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px;
-            color: #ffe082; font-weight: bold; opacity: 0.9; margin-bottom: 2px; min-height: 1.2em;
+            font-size: 0.78rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.8px;
+            color: #ffe082; 
+            font-weight: bold; 
+            opacity: 0.95; 
+            margin-bottom: 2px; 
+            min-height: 1.1em;
         }
 
         .card h3 { 
-            font-size: 1.25rem; text-transform: uppercase; letter-spacing: 0.5px; 
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5); text-align: center; width: 100%;
-            margin-bottom: 10px;
+            font-size: 1.05rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.4px; 
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5); 
+            text-align: center; 
+            width: 100%;
+            margin-bottom: 8px;
         }
         
+        /* Kotak Nama Pasien di Kartu Poli (Ukuran Normal/Proporsional) */
         .card .name { 
-            font-size: 1.35rem; font-weight: bold; color: #ffffff; 
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5); text-align: center; width: 100%;
-            padding: 8px 10px; 
-            border: 2px dashed rgba(255, 255, 255, 0.4); 
+            font-size: 1.15rem; 
+            font-weight: 700; 
+            color: #ffffff; 
+            text-transform: uppercase;
+            line-height: 1.25;
+            letter-spacing: 0.3px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.75); 
+            text-align: center; 
+            width: 100%;
+            padding: 8px 8px; 
+            border: 1.5px solid rgba(255, 255, 255, 0.3); 
             border-radius: 8px;
-            background: rgba(0, 0, 0, 0.15); 
+            background: rgba(0, 0, 0, 0.28); 
             word-break: break-word;
-            display: flex; justify-content: center; align-items: center; min-height: 48px;
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 48px;
         }
 
         .card .num { 
-            font-size: 1.2rem; font-weight: bold; color: #ffe082; 
-            text-align: center; width: 100%; margin-top: 10px; 
+            font-size: 1.05rem; 
+            font-weight: 800; 
+            color: #ffe082; 
+            text-align: center; 
+            width: 100%; 
+            margin-top: 8px;
+            letter-spacing: 0.8px;
         }
 
         .color-0 { background: linear-gradient(135deg, #00796b, #004d40); }
@@ -141,54 +224,56 @@
             background: linear-gradient(135deg, #37474f, #212121) !important; 
             opacity: 0.75; border-top-color: #d32f2f; 
         }
-        .card.closed .name { color: #ff5252; font-size: 0.95rem; border-color: rgba(255, 82, 82, 0.4); }
+        .card.closed .name { 
+            color: #ff5252; 
+            font-size: 0.95rem; 
+            border-color: rgba(255, 82, 82, 0.4); 
+            background: rgba(0, 0, 0, 0.25);
+        }
 
         .running-text-container {
             position: fixed; bottom: 0; left: 0; width: 100%; background: #004d40; color: #ffffff; 
-            border-top: 3px solid #ff9800; padding: 10px 0; font-size: 1.3rem; font-weight: bold; 
+            border-top: 3px solid #ff9800; padding: 8px 0; font-size: 1.2rem; font-weight: bold; 
             letter-spacing: 1px; box-shadow: 0 -2px 10px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;
         }
     </style>
-
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-</head>
-<body>
-
-    <header>
-        <div class="header-brand">
-            <img src="https://i.imgur.com/Bvzxcy6.png" alt="Logo Puskesmas" class="logo">
-            <div class="header-title">
-                <h1>UPT PUSKESMAS SEBANGAR</h1>
-                <p class="subtitle">Papan Informasi Antrian Layanan Kesehatan</p>
-            </div>
-        </div>
-        <div class="clock-box">
-            <div id="realtime-date">Senin, 01 Januari 2026</div>
-            <div id="realtime-time">00:00:00 WIB</div>
-        </div>
-    </header>
-
-    <div class="jkn-banner">
-        Khusus Antrian Online Melalui Mobile JKN Langsung Ke Skrining Visual
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+ </head>
+ <body>
+  <div class="audio-banner" id="audio-alert">
+   <span>Aktifkan suara audio agar panggilan dapat berbunyi otomatis:</span>
+   <button onclick="aktifkanAudio()">Aktifkan Suara Audio</button>
+  </div>
+  <header>
+   <div class="header-brand">
+    <img src="https://i.imgur.com/Bvzxcy6.png" alt="Logo Puskesmas" class="logo">
+    <div class="header-title">
+     <h1>UPT PUSKESMAS SEBANGAR</h1>
+     <p class="subtitle">Papan Informasi Antrian Layanan Kesehatan</p>
     </div>
+   </div>
+   <div class="clock-box">
+    <div id="realtime-date">Senin, 01 Januari 2026</div>
+    <div id="realtime-time">00:00:00 WIB</div>
+   </div>
+  </header>
+  <div class="jkn-banner">Khusus Antrian Online Melalui Mobile JKN Langsung Ke Skrining Visual</div>
+  
+  <div class="call-container" id="call-box">
+   <div class="call-header-row">
+    <div class="call-title">Panggilan Pasien</div>
+    <div class="call-number-badge" id="active-num">---</div>
+   </div>
+   <div class="call-name" id="active-name">Menunggu Panggilan...</div>
+   <div class="call-poli" id="active-poli">-</div>
+  </div>
 
-    <div class="call-container" id="call-box-container">
-        <div class="call-title">Panggilan Antrian</div>
-        <div class="call-number" id="active-num">---</div>
-        <div class="call-name" id="active-name">Menunggu Panggilan...</div>
-        <div class="call-poli" id="active-poli">-</div>
-    </div>
-
-    <div class="grid" id="tv-grid-container"></div>
-
-    <div class="running-text-container">
-        <marquee behavior="scroll" direction="left" scrollamount="8" id="running-text">
-            Khusus Antrian Online Melalui Mobile JKN Langsung Ke Skrining Visual
-        </marquee>
-    </div>
-
-    <script>
+  <div class="grid" id="tv-grid-container"></div>
+  <div class="running-text-container">
+   <marquee behavior="scroll" direction="left" scrollamount="8" id="running-text">Khusus Antrian Online Melalui Mobile JKN Langsung Ke Skrining Visual</marquee>
+  </div>
+  <script>
         function updateWaktu() {
             const sekarang = new Date();
             const opsiTanggal = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
@@ -221,29 +306,15 @@
             masterPoliLokal = snap.val() || {};
         });
 
-        // UNLOCK AUDIO OTOMATIS PADA KLIK PERTAMA DI MANA SAJA
-        let audioUnlocked = false;
-
-        function unlockAudio() {
-            if (audioUnlocked) return;
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.resume();
-                const testUtterance = new SpeechSynthesisUtterance("");
-                testUtterance.volume = 0;
-                window.speechSynthesis.speak(testUtterance);
-                audioUnlocked = true;
-            }
+        function aktifkanAudio() {
+            tambahKeAntrianAudio("---", "Sistem antrian siap", "Puskesmas Sebangar", "");
         }
-
-        document.addEventListener('click', unlockAudio, { once: true });
-        document.addEventListener('touchstart', unlockAudio, { once: true });
 
         const antrianAudio = [];
         let sedangMemutar = false;
-        let lastCalledPoliKey = null;
 
-        function tambahKeAntrianAudio(nomor, nama, namaLayanan, namaKlaster, poliKeyRef) {
-            antrianAudio.push({ nomor, nama, namaLayanan, namaKlaster, poliKeyRef });
+        function tambahKeAntrianAudio(nomor, nama, namaLayanan, namaKlaster) {
+            antrianAudio.push({ nomor, nama, namaLayanan, namaKlaster });
             prosesAntrianAudio();
         }
 
@@ -262,24 +333,16 @@
                 });
             }
 
-            const boxContainer = document.getElementById('call-box-container');
-            boxContainer.classList.add('neon-active');
-
-            // Berikan animasi neon pada kartu poli yang sedang dipanggil di grid bawah
-            if (lastCalledPoliKey) {
-                const prevCard = document.getElementById('tv-card-' + lastCalledPoliKey);
-                if (prevCard) prevCard.classList.remove('card-neon-active');
-            }
-            if (item.poliKeyRef) {
-                const currentCard = document.getElementById('tv-card-' + item.poliKeyRef);
-                if (currentCard) currentCard.classList.add('card-neon-active');
-                lastCalledPoliKey = item.poliKeyRef;
-            }
-
             if (item.nomor !== "---") {
-                document.getElementById('active-num').innerText = item.nomor;
+                document.getElementById('active-num').innerText = `NO. ${item.nomor}`;
                 document.getElementById('active-name').innerText = item.nama;
                 document.getElementById('active-poli').innerText = klasterTeks ? `${klasterTeks} - ${item.namaLayanan}` : item.namaLayanan;
+
+                // Efek sorotan animasi saat panggilan masuk
+                const callBox = document.getElementById('call-box');
+                callBox.classList.remove('calling-flash');
+                void callBox.offsetWidth; // trigger reflow
+                callBox.classList.add('calling-flash');
             }
 
             const nomorSpasi = item.nomor.replace(/-/g, ', ');
@@ -298,8 +361,6 @@
 
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
-                window.speechSynthesis.resume();
-
                 const utterance = new SpeechSynthesisUtterance(teks);
                 utterance.lang = 'id-ID';
                 utterance.rate = 0.88;
@@ -312,22 +373,10 @@
                 if (indoVoice) utterance.voice = indoVoice;
 
                 utterance.onend = function() {
-                    boxContainer.classList.remove('neon-active');
-                    if (lastCalledPoliKey) {
-                        const cardEl = document.getElementById('tv-card-' + lastCalledPoliKey);
-                        if (cardEl) cardEl.classList.remove('card-neon-active');
-                    }
-
                     sedangMemutar = false;
                     setTimeout(prosesAntrianAudio, 400);
                 };
-                utterance.onerror = function(e) {
-                    boxContainer.classList.remove('neon-active');
-                    if (lastCalledPoliKey) {
-                        const cardEl = document.getElementById('tv-card-' + lastCalledPoliKey);
-                        if (cardEl) cardEl.classList.remove('card-neon-active');
-                    }
-
+                utterance.onerror = function() {
                     sedangMemutar = false;
                     setTimeout(prosesAntrianAudio, 400);
                 };
@@ -341,14 +390,7 @@
         db.ref('panggilan_aktif').on('value', (snapshot) => {
             const data = snapshot.val();
             if (data && data.timestamp) {
-                // Cari key poli berdasarkan nama layanan untuk efek kartu grid
-                let refKey = null;
-                if (masterPoliLokal) {
-                    Object.keys(masterPoliLokal).forEach(k => {
-                        if (masterPoliLokal[k].nama === data.namaLayanan) refKey = k;
-                    });
-                }
-                tambahKeAntrianAudio(data.nomor, data.nama, data.namaLayanan, data.namaKlaster || "", refKey);
+                tambahKeAntrianAudio(data.nomor, data.nama, data.namaLayanan, data.namaKlaster || "");
             }
         });
 
@@ -388,7 +430,7 @@
                     } else if (snap.exists()) {
                         const d = snap.val();
                         elName.innerText = d.nama;
-                        elNum.innerText = d.nomor;
+                        elNum.innerText = `NO. ${d.nomor}`;
                     } else {
                         elName.innerText = "-";
                         elNum.innerText = "";
@@ -405,5 +447,5 @@
             speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
         }
     </script>
-</body>
+ </body>
 </html>
