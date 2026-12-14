@@ -393,6 +393,49 @@
             elName.classList.toggle('has-name', adaNama);
         }
 
+        function putarTeksSuaraLangsung(teksSuara) {
+            const bersih = (teksSuara || '').trim();
+            if (!bersih) return;
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(bersih);
+                utterance.lang = 'id-ID';
+                utterance.rate = 0.88;
+                utterance.pitch = 1.0;
+
+                const voices = window.speechSynthesis.getVoices();
+                const indoVoice = voices.find(voice => 
+                    voice.lang.toLowerCase().includes('id') || voice.lang.toLowerCase().includes('ind')
+                );
+                if (indoVoice) utterance.voice = indoVoice;
+
+                utterance.onend = function() {
+                    sedangMemutar = false;
+                    setTimeout(prosesAntrianAudio, 400);
+                };
+                utterance.onerror = function() {
+                    sedangMemutar = false;
+                    setTimeout(prosesAntrianAudio, 400);
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                sedangMemutar = false;
+                setTimeout(prosesAntrianAudio, 400);
+            }
+        }
+
+        function tambahSuaraPengumumanSaja(teksPengumuman) {
+            const bersih = (teksPengumuman || '').trim();
+            if (!bersih) return;
+            antrianAudio.push({
+                hanyaSuara: true,
+                teksSuara: bersih
+            });
+            prosesAntrianAudio();
+        }
+
         function tambahKeAntrianAudio(nomor, nama, namaLayanan, namaKlaster) {
             antrianAudio.push({ nomor, nama, namaLayanan, namaKlaster });
             prosesAntrianAudio();
@@ -402,6 +445,12 @@
             if (sedangMemutar || antrianAudio.length === 0) return;
             sedangMemutar = true;
             const item = antrianAudio.shift();
+
+            // Mode pengumuman suara saja: tidak mengubah teks tampilan apa pun di TV
+            if (item.hanyaSuara) {
+                putarTeksSuaraLangsung(item.teksSuara);
+                return;
+            }
 
             let klasterTeks = (item.namaKlaster && item.namaKlaster.trim() !== "") ? item.namaKlaster.trim() : "";
             
@@ -437,38 +486,26 @@
                 }
             }
 
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(teks);
-                utterance.lang = 'id-ID';
-                utterance.rate = 0.88;
-                utterance.pitch = 1.0;
-
-                const voices = window.speechSynthesis.getVoices();
-                const indoVoice = voices.find(voice => 
-                    voice.lang.toLowerCase().includes('id') || voice.lang.toLowerCase().includes('ind')
-                );
-                if (indoVoice) utterance.voice = indoVoice;
-
-                utterance.onend = function() {
-                    sedangMemutar = false;
-                    setTimeout(prosesAntrianAudio, 400);
-                };
-                utterance.onerror = function() {
-                    sedangMemutar = false;
-                    setTimeout(prosesAntrianAudio, 400);
-                };
-
-                window.speechSynthesis.speak(utterance);
-            } else {
-                sedangMemutar = false;
-            }
+            putarTeksSuaraLangsung(teks);
         }
 
         db.ref('panggilan_aktif').on('value', (snapshot) => {
             const data = snapshot.val();
             if (data && data.timestamp) {
                 tambahKeAntrianAudio(data.nomor, data.nama, data.namaLayanan, data.namaKlaster || "");
+            }
+        });
+
+        // Pengumuman suara saja: hanya membunyikan suara di TV tanpa memunculkan tulisan
+        let inisialisasiSuaraPengumuman = true;
+        db.ref('pengumuman_suara').on('value', (snapshot) => {
+            if (inisialisasiSuaraPengumuman) {
+                inisialisasiSuaraPengumuman = false;
+                return;
+            }
+            const data = snapshot.val();
+            if (data && data.teks && data.timestamp) {
+                tambahSuaraPengumumanSaja(data.teks);
             }
         });
 
