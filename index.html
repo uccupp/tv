@@ -67,7 +67,7 @@
             padding: 18px 25px; 
             margin-bottom: 18px; 
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            transition: transform 0.3s ease, box-shadow 0.4s ease, border-color 0.4s ease;
         }
 
         .call-container > * {
@@ -75,30 +75,31 @@
             z-index: 2;
         }
 
-        /* Lapisan cahaya mengalir halus di dalam kotak */
+        /* Lapisan cahaya mengalir lebih tebal & jelas di dalam kotak */
         .call-container::before {
             content: "";
             position: absolute;
             top: 0;
-            left: -75%;
-            width: 55%;
+            left: -85%;
+            width: 72%;
             height: 100%;
             background: linear-gradient(
                 90deg,
                 rgba(255, 255, 255, 0) 0%,
-                rgba(128, 222, 234, 0.08) 35%,
-                rgba(255, 224, 130, 0.16) 50%,
-                rgba(128, 222, 234, 0.08) 65%,
+                rgba(128, 222, 234, 0.18) 25%,
+                rgba(255, 224, 130, 0.34) 50%,
+                rgba(128, 222, 234, 0.18) 75%,
                 rgba(255, 255, 255, 0) 100%
             );
-            transform: skewX(-18deg);
+            transform: skewX(-20deg);
             opacity: 0;
             pointer-events: none;
             z-index: 1;
         }
 
         .call-container.calling-flash {
-            border-color: rgba(128, 222, 234, 0.75);
+            border-color: rgba(255, 224, 130, 0.92);
+            box-shadow: 0 0 24px rgba(255, 183, 77, 0.28), 0 6px 22px rgba(0, 0, 0, 0.4);
         }
 
         /* 2.5s x 4 = 10 detik */
@@ -108,17 +109,17 @@
 
         @keyframes flowLightSweep {
             0% {
-                left: -75%;
+                left: -85%;
                 opacity: 0;
             }
-            18% {
+            16% {
                 opacity: 1;
             }
-            82% {
+            84% {
                 opacity: 1;
             }
             100% {
-                left: 130%;
+                left: 135%;
                 opacity: 0;
             }
         }
