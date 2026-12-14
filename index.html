@@ -59,22 +59,68 @@
 
         /* KOTAK PANGGILAN UTAMA - FOKUS NAMA PASIEN BESAR */
         .call-container {
+            position: relative;
+            overflow: hidden;
             background: linear-gradient(180deg, #1b2a38 0%, #131f2b 100%); 
-            border: 4px solid #ff9800; 
+            border: 3px solid rgba(255, 183, 77, 0.55); 
             border-radius: 16px; 
             padding: 18px 25px; 
             margin-bottom: 18px; 
-            box-shadow: 0 0 25px rgba(255, 152, 0, 0.35);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .call-container > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Lapisan cahaya mengalir halus di dalam kotak */
+        .call-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(128, 222, 234, 0.08) 35%,
+                rgba(255, 224, 130, 0.16) 50%,
+                rgba(128, 222, 234, 0.08) 65%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-18deg);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
         }
 
         .call-container.calling-flash {
-            animation: pulseBorder 1.2s ease-in-out 3;
+            border-color: rgba(128, 222, 234, 0.75);
         }
 
-        @keyframes pulseBorder {
-            0%, 100% { border-color: #ff9800; box-shadow: 0 0 25px rgba(255, 152, 0, 0.35); }
-            50% { border-color: #ffe082; box-shadow: 0 0 45px rgba(255, 224, 130, 0.85); }
+        /* 2.5s x 4 = 10 detik */
+        .call-container.calling-flash::before {
+            animation: flowLightSweep 2.5s ease-in-out 4 forwards;
+        }
+
+        @keyframes flowLightSweep {
+            0% {
+                left: -75%;
+                opacity: 0;
+            }
+            18% {
+                opacity: 1;
+            }
+            82% {
+                opacity: 1;
+            }
+            100% {
+                left: 130%;
+                opacity: 0;
+            }
         }
 
         .call-header-row {
@@ -321,6 +367,23 @@
 
         const antrianAudio = [];
         let sedangMemutar = false;
+        let timerEfekCahaya = null;
+
+        function picuCahayaSepuluhDetik() {
+            const callBox = document.getElementById('call-box');
+            if (timerEfekCahaya) {
+                clearTimeout(timerEfekCahaya);
+                timerEfekCahaya = null;
+            }
+            callBox.classList.remove('calling-flash');
+            void callBox.offsetWidth; // trigger reflow
+            callBox.classList.add('calling-flash');
+
+            timerEfekCahaya = setTimeout(() => {
+                callBox.classList.remove('calling-flash');
+                timerEfekCahaya = null;
+            }, 10000);
+        }
 
         function setStatusNamaPanggilan(nama) {
             const elName = document.getElementById('active-name');
@@ -355,11 +418,8 @@
                 setStatusNamaPanggilan(item.nama);
                 document.getElementById('active-poli').innerText = klasterTeks ? `${klasterTeks} - ${item.namaLayanan}` : item.namaLayanan;
 
-                // Efek sorotan animasi saat panggilan masuk
-                const callBox = document.getElementById('call-box');
-                callBox.classList.remove('calling-flash');
-                void callBox.offsetWidth; // trigger reflow
-                callBox.classList.add('calling-flash');
+                // Efek cahaya mengalir selama 10 detik saat panggilan masuk
+                picuCahayaSepuluhDetik();
             }
 
             const nomorSpasi = item.nomor.replace(/-/g, ', ');
