@@ -287,6 +287,142 @@
             background: rgba(0, 0, 0, 0.25);
         }
 
+        /* PENGUMUMAN MEMENUHI LAYAR MONITOR */
+        .monitor-announcement-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            z-index: 5000;
+            display: none;
+            flex-direction: column;
+            justify-content: stretch;
+            align-items: stretch;
+            padding: clamp(14px, 2.2vw, 28px);
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(0, 172, 193, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 82% 80%, rgba(0, 121, 107, 0.30) 0%, transparent 48%),
+                linear-gradient(155deg, #0c1924 0%, #102433 55%, #09131c 100%);
+            color: #ffffff;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .monitor-announcement-overlay.active {
+            display: flex;
+            animation: monitorAnnounceIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes monitorAnnounceIn {
+            from {
+                opacity: 0;
+                transform: scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .monitor-announcement-card {
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            min-height: 0;
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(20px, 3vw, 44px) clamp(24px, 4vw, 56px);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid rgba(255, 183, 77, 0.72);
+            box-shadow:
+                0 24px 60px rgba(0, 0, 0, 0.55),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+        .monitor-announcement-top {
+            width: 100%;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+        .monitor-announcement-badge {
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+            color: #ffffff;
+            font-size: clamp(1rem, 1.8vw, 1.45rem);
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 6px 18px rgba(245, 124, 0, 0.35);
+        }
+        .monitor-announcement-close {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.32);
+            border-radius: 999px;
+            padding: 8px 18px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .monitor-announcement-close:hover {
+            background: rgba(239, 83, 80, 0.85);
+            border-color: transparent;
+            transform: scale(1.04);
+        }
+        .monitor-announcement-body {
+            flex: 1 1 auto;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(12px, 2.2vh, 28px) clamp(12px, 2vw, 32px);
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .monitor-announcement-body::-webkit-scrollbar {
+            display: none;
+        }
+        .monitor-announcement-text {
+            width: 100%;
+            max-width: 100%;
+            margin: auto 0;
+            font-size: clamp(2.4rem, 5.2vw, 5.2rem);
+            font-weight: 900;
+            line-height: 1.2;
+            letter-spacing: 0.6px;
+            color: #ffffff;
+            text-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            transition: font-size 0.14s ease, line-height 0.14s ease;
+        }
+        .monitor-announcement-footer {
+            width: 100%;
+            flex-shrink: 0;
+            padding-top: 14px;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.16);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+            color: #80deea;
+            font-weight: 700;
+        }
+
         .running-text-container {
             position: fixed; bottom: 0; left: 0; width: 100%; background: #004d40; color: #ffffff; 
             border-top: 3px solid #ff9800; padding: 8px 0; font-size: 1.2rem; font-weight: bold; 
@@ -329,6 +465,23 @@
   <div class="running-text-container">
    <marquee behavior="scroll" direction="left" scrollamount="8" id="running-text">Khusus Antrian Online Melalui Mobile JKN Langsung Ke Skrining Visual</marquee>
   </div>
+  <!-- OVERLAY PENGUMUMAN MEMENUHI LAYAR MONITOR -->
+  <div class="monitor-announcement-overlay" id="monitor-announcement-overlay" role="dialog" aria-modal="true" aria-labelledby="monitor-announcement-text">
+   <div class="monitor-announcement-card">
+    <div class="monitor-announcement-top">
+     <div class="monitor-announcement-badge" id="monitor-announcement-badge">PENGUMUMAN</div>
+     <button type="button" class="monitor-announcement-close" onclick="sembunyikanPengumumanMonitor()" title="Tutup tampilan pengumuman">✕ Tutup Layar</button>
+    </div>
+    <div class="monitor-announcement-body">
+     <div class="monitor-announcement-text" id="monitor-announcement-text"></div>
+    </div>
+    <div class="monitor-announcement-footer">
+     <span>UPT PUSKESMAS SEBANGAR</span>
+     <span id="monitor-announcement-timer-info"></span>
+    </div>
+   </div>
+  </div>
+
   <script>
         function updateWaktu() {
             const sekarang = new Date();
@@ -489,9 +642,24 @@
             putarTeksSuaraLangsung(teks);
         }
 
+        let inisialisasiPanggilanAktif = true;
         db.ref('panggilan_aktif').on('value', (snapshot) => {
             const data = snapshot.val();
+            if (inisialisasiPanggilanAktif) {
+                inisialisasiPanggilanAktif = false;
+                if (data && data.timestamp) {
+                    tambahKeAntrianAudio(data.nomor, data.nama, data.namaLayanan, data.namaKlaster || "");
+                }
+                return;
+            }
             if (data && data.timestamp) {
+                const adaPasienDipanggil = Boolean(
+                    (data.nomor && String(data.nomor).trim() !== '' && String(data.nomor).trim() !== '---') ||
+                    (data.nama && String(data.nama).trim() !== '' && String(data.nama).trim().toLowerCase() !== 'menunggu panggilan...')
+                );
+                if (adaPasienDipanggil) {
+                    sembunyikanPengumumanMonitor();
+                }
                 tambahKeAntrianAudio(data.nomor, data.nama, data.namaLayanan, data.namaKlaster || "");
             }
         });
@@ -552,6 +720,174 @@
                     }
                 });
             });
+        });
+
+        let timerTutupPengumumanMonitor = null;
+        let intervalInfoPengumumanMonitor = null;
+
+        let timerSesuaikanTeksMonitor = null;
+
+        function sesuaikanUkuranTeksMonitor() {
+            const overlay = document.getElementById('monitor-announcement-overlay');
+            const bodyEl = document.querySelector('.monitor-announcement-body');
+            const textEl = document.getElementById('monitor-announcement-text');
+            if (!overlay || !overlay.classList.contains('active') || !bodyEl || !textEl) return;
+
+            const teksBersih = (textEl.innerText || '').trim();
+            if (!teksBersih) return;
+
+            const availW = Math.max(240, bodyEl.clientWidth - 16);
+            const availH = Math.max(160, bodyEl.clientHeight - 16);
+            const vw = window.innerWidth || 1280;
+            const vh = window.innerHeight || 720;
+
+            const jumlahKarakter = teksBersih.length;
+            const jumlahBaris = teksBersih.split(/\r?\n/).length;
+
+            // Ukuran dasar mengikuti panjang teks dan tinggi/lebar monitor agar memenuhi bidang tanpa meluap
+            let basePx = Math.min(vw * 0.052, vh * 0.135, 92);
+            if (jumlahKarakter > 260 || jumlahBaris > 6) {
+                basePx = Math.min(vw * 0.025, vh * 0.055, 38);
+            } else if (jumlahKarakter > 150 || jumlahBaris > 4) {
+                basePx = Math.min(vw * 0.032, vh * 0.075, 52);
+            } else if (jumlahKarakter > 75 || jumlahBaris > 2) {
+                basePx = Math.min(vw * 0.042, vh * 0.102, 70);
+            }
+
+            const minPx = Math.max(20, Math.min(28, vh * 0.035));
+            let ukuran = Math.max(minPx, Math.round(basePx));
+
+            textEl.style.fontSize = ukuran + 'px';
+            textEl.style.lineHeight = jumlahKarakter > 160 ? '1.28' : '1.18';
+
+            let iterasi = 0;
+            while (
+                iterasi < 45 &&
+                ukuran > minPx &&
+                (textEl.scrollHeight > availH || textEl.scrollWidth > availW)
+            ) {
+                ukuran -= 2;
+                textEl.style.fontSize = ukuran + 'px';
+                iterasi += 1;
+            }
+        }
+
+        function jadwalkanSesuaikanTeksMonitor() {
+            if (timerSesuaikanTeksMonitor) {
+                cancelAnimationFrame(timerSesuaikanTeksMonitor);
+            }
+            timerSesuaikanTeksMonitor = requestAnimationFrame(() => {
+                sesuaikanUkuranTeksMonitor();
+                requestAnimationFrame(sesuaikanUkuranTeksMonitor);
+            });
+        }
+
+        window.addEventListener('resize', jadwalkanSesuaikanTeksMonitor);
+
+        function sembunyikanPengumumanMonitor() {
+            if (timerTutupPengumumanMonitor) {
+                clearTimeout(timerTutupPengumumanMonitor);
+                timerTutupPengumumanMonitor = null;
+            }
+            if (intervalInfoPengumumanMonitor) {
+                clearInterval(intervalInfoPengumumanMonitor);
+                intervalInfoPengumumanMonitor = null;
+            }
+            if (timerSesuaikanTeksMonitor) {
+                cancelAnimationFrame(timerSesuaikanTeksMonitor);
+                timerSesuaikanTeksMonitor = null;
+            }
+            const overlay = document.getElementById('monitor-announcement-overlay');
+            const textEl = document.getElementById('monitor-announcement-text');
+            const infoEl = document.getElementById('monitor-announcement-timer-info');
+            if (overlay) {
+                overlay.classList.remove('active');
+            }
+            if (textEl) {
+                textEl.style.fontSize = '';
+                textEl.style.lineHeight = '';
+            }
+            if (infoEl) {
+                infoEl.innerText = '';
+            }
+        }
+
+        function tampilkanPengumumanMonitor(data) {
+            if (!data || !data.teks || !String(data.teks).trim()) {
+                sembunyikanPengumumanMonitor();
+                return;
+            }
+
+            const overlay = document.getElementById('monitor-announcement-overlay');
+            const badgeEl = document.getElementById('monitor-announcement-badge');
+            const textEl = document.getElementById('monitor-announcement-text');
+            const infoEl = document.getElementById('monitor-announcement-timer-info');
+            if (!overlay || !textEl) return;
+
+            if (timerTutupPengumumanMonitor) {
+                clearTimeout(timerTutupPengumumanMonitor);
+                timerTutupPengumumanMonitor = null;
+            }
+            if (intervalInfoPengumumanMonitor) {
+                clearInterval(intervalInfoPengumumanMonitor);
+                intervalInfoPengumumanMonitor = null;
+            }
+
+            const judul = (data.judul && String(data.judul).trim()) ? String(data.judul).trim() : 'PENGUMUMAN';
+            if (badgeEl) badgeEl.innerText = judul;
+            textEl.innerText = String(data.teks).trim();
+            overlay.classList.add('active');
+            jadwalkanSesuaikanTeksMonitor();
+
+            const durasiDetik = Number(data.durasiDetik) || 0;
+            if (durasiDetik > 0 && infoEl) {
+                let sisaDetik = durasiDetik;
+                infoEl.innerText = `Otomatis tutup dalam ${sisaDetik} detik`;
+                intervalInfoPengumumanMonitor = setInterval(() => {
+                    sisaDetik -= 1;
+                    if (sisaDetik > 0) {
+                        infoEl.innerText = `Otomatis tutup dalam ${sisaDetik} detik`;
+                    } else {
+                        clearInterval(intervalInfoPengumumanMonitor);
+                        intervalInfoPengumumanMonitor = null;
+                    }
+                }, 1000);
+
+                timerTutupPengumumanMonitor = setTimeout(() => {
+                    sembunyikanPengumumanMonitor();
+                }, durasiDetik * 1000);
+            } else if (infoEl) {
+                infoEl.innerText = 'Tampil penuh di monitor';
+            }
+
+            if (data.bacakanSuara) {
+                const naskahSuara = judul.toLowerCase() !== 'pengumuman'
+                    ? `${judul}. ${String(data.teks).trim()}`
+                    : String(data.teks).trim();
+                tambahSuaraPengumumanSaja(naskahSuara);
+            }
+        }
+
+        let inisialisasiPengumumanMonitor = true;
+        db.ref('pengumuman_monitor').on('value', (snapshot) => {
+            if (inisialisasiPengumumanMonitor) {
+                inisialisasiPengumumanMonitor = false;
+                return;
+            }
+            const data = snapshot.val();
+            if (!data) {
+                sembunyikanPengumumanMonitor();
+                return;
+            }
+            if (data.teks && data.timestamp) {
+                tampilkanPengumumanMonitor(data);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                sembunyikanPengumumanMonitor();
+            }
         });
 
         db.ref('pengumuman').on('value', (snapshot) => {
